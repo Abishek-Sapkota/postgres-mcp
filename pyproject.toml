@@ -1,0 +1,19 @@
+[project]
+name = "postgres-mcp"
+version = "0.1.0"
+description = "Read-only PostgreSQL MCP server with stdio and authenticated HTTP transports"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp[cli]>=2.4.1",
+    "psycopg[binary,pool]>=3.3.11",
+    "pyjwt[crypto]>=2.15.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
