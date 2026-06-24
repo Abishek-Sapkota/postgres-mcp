@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: demo
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # TCP, so the temporary socket-only server used during init doesn't count.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "demo"]
+      interval: 2s
+      retries: 30
+
+  mcp:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://mcp_reader:mcp_reader@db:5432/demo
+      MCP_API_TOKEN: ${MCP_API_TOKEN:?set it}
+      MCP_PUBLIC_URL: http://localhost:${MCP_HOST_PORT:-8000}/mcp
+    ports:
+      - "127.0.0.1:${MCP_HOST_PORT:-8000}:8000"
